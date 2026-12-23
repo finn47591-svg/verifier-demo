@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>验收演示 · Verifier Demo — 周顺鑫</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700;900&family=Noto+Serif+SC:wght@700;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea; --panel:#fffdf8; --panel2:#efe9dd; --ink:#1c1a16; --muted:#6f6a5e;
+  --line:#ddd4c2; --accent:#b3391f; --accent-ink:#fff7f0; --green:#1e7a3c; --green-bg:#e3f2e4;
+  --red:#c0271a; --red-bg:#fbe7e2; --amber:#9a6206; --amber-bg:#f7ecd2;
+  --mono-bg:#211d17; --mono-ink:#f0e7d3; --shadow:0 14px 34px rgba(60,45,20,.13);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#161410; --panel:#201c16; --panel2:#2a251c; --ink:#f2ecdd; --muted:#a89e89;
+    --line:#3b3427; --accent:#e0572f; --accent-ink:#fff7f0; --green:#5cc97e; --green-bg:#1d3323;
+    --red:#ff7a66; --red-bg:#3d201b; --amber:#e8b64c; --amber-bg:#38300f;
+    --mono-bg:#100e0a; --mono-ink:#f0e7d3; --shadow:0 14px 34px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans SC",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+  line-height:1.65; padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:40px;cursor:pointer}
+a{color:var(--accent)}
+.wrap{max-width:1120px;margin:0 auto;padding:0 18px 56px}
+
+/* top strip */
+.topbar{
+  display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;justify-content:space-between;
+  padding:14px 0 12px;border-bottom:2px solid var(--ink);
+  font-family:"JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.04em;
+}
+.topbar .brand{font-weight:700}
+.topbar .brand b{color:var(--accent)}
+.topbar nav{display:flex;gap:16px;flex-wrap:wrap}
+.topbar nav a{color:var(--muted);text-decoration:none;padding:6px 2px}
+.topbar nav a:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:38px 0 26px}
+.hero h1{
+  font-family:"Noto Serif SC",serif;font-weight:900;line-height:1.18;
+  font-size:clamp(34px,6.2vw,58px);margin:0 0 14px;letter-spacing:.01em;
+}
+.hero h1 .hl{color:var(--accent);white-space:nowrap}
+.hero p.lede{font-size:clamp(15.5px,2.4vw,18px);color:var(--muted);max-width:44em;margin:0 0 18px}
+.hero p.lede strong{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{
+  font-family:"JetBrains Mono",monospace;font-size:12.5px;padding:6px 12px;
+  border:1.5px solid var(--ink);border-radius:999px;background:var(--panel);
+}
+.chip.red{border-color:var(--red);color:var(--red)}
+.chip.green{border-color:var(--green);color:var(--green)}
+
+/* workbench */
+.bench{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;margin-top:8px}
+@media (max-width:860px){.bench{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:20px}
+.card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:baseline;gap:10px}
+.card h2 .step{
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--accent-ink);
+  background:var(--accent);border-radius:6px;padding:2px 8px;flex:none;
+}
+.card .sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.samples button{
+  border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:8px 14px;
+  font-weight:700;font-size:14px;transition:background .15s,color .15s;
+}
+.samples button:hover{background:var(--panel2)}
+.samples button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.samples button small{display:block;font-weight:400;font-size:11.5px;opacity:.75}
+
+textarea#input{
+  width:100%;min-height:260px;resize:vertical;border:1.5px solid var(--line);border-radius:12px;
+  background:var(--mono-bg);color:var(--mono-ink);padding:14px;
+  font-family:"JetBrains Mono",ui-monospace,monospace;font-size:13.5px;line-height:1.7;
+}
+textarea#input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.privacy{font-size:12.5px;color:var(--muted);margin:8px 2px 0}
+
+.criteria{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+@media (max-width:520px){.criteria{grid-template-columns:1fr}}
+.criteria label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}
+.criteria label span{font-weight:400;color:var(--muted)}
+.criteria input{
+  width:100%;min-height:42px;border:1.5px solid var(--line);border-radius:10px;
+  background:var(--bg);padding:8px 12px;font-size:14px;
+}
+.criteria input:focus{outline:2px solid var(--accent);outline-offset:1px}
+
+.runrow{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+#runBtn{
+  flex:1;min-width:180px;border:none;border-radius:12px;padding:14px 20px;
+  background:var(--accent);color:var(--accent-ink);font-size:17px;font-weight:900;letter-spacing:.03em;
+  transition:transform .1s,opacity .15s;
+}
+#runBtn:hover{opacity:.92}
+#runBtn:active{transform:scale(.985)}
+#runBtn:disabled{opacity:.55;cursor:wait}
+#clearBtn{
+  border:1.5px solid var(--line);background:transparent;border-radius:12px;padding:14px 18px;font-weight:700;
+}
+.progress{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:14px;display:none}
+.progress.on{display:block}
+.progress i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .18s ease}
+
+/* results */
+.verdict{display:flex;gap:16px;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:16px;margin-bottom:16px}
+.scoreRing{flex:none;width:86px;height:86px;border-radius:50%;display:grid;place-items:center;text-align:center;
+  background:conic-gradient(var(--ringc,var(--line)) calc(var(--p,0)*1%), var(--panel2) 0);}
+.scoreRing .inner{width:68px;height:68px;border-radius:50%;background:var(--panel);display:grid;place-items:center}
+.scoreRing b{font-family:"JetBrains Mono",monospace;font-size:24px;line-height:1}
+.scoreRing small{font-size:10.5px;color:var(--muted);display:block}
+.verdict h3{margin:0 0 2px;font-size:20px}
+.verdict p{margin:0;color:var(--muted);font-size:13.5px}
+.counts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.counts span{font-family:"JetBrains Mono",monospace;font-size:12px;padding:3px 10px;border-radius:99px;font-weight:700}
+.counts .p{background:var(--green-bg);color:var(--green)}
+.counts .f{background:var(--red-bg);color:var(--red)}
+.counts .w{background:var(--amber-bg);color:var(--amber)}
+
+ul.checks{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+ul.checks li{
+  border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);
+  opacity:0;transform:translateY(6px);transition:opacity .25s,transform .25s;
+}
+ul.checks li.show{opacity:1;transform:none}
+ul.checks li.fail{border-color:var(--red);background:var(--red-bg)}
+ul.checks li.warn{border-color:var(--amber);background:var(--amber-bg)}
+.check-head{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+.badge{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;flex:none}
+.badge.pass{background:var(--green);color:#fff}
+.badge.fail{background:var(--red);color:#fff}
+.badge.warn{background:var(--amber);color:#fff}
+@media (prefers-color-scheme: dark){.badge.pass,.badge.fail,.badge.warn{color:#161410}}
+.check-ev{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--muted);margin-top:5px;word-break:break-all}
+li.fail .check-ev,li.warn .check-ev{color:inherit;opacity:.85}
+.check-fix{font-size:13px;margin-top:5px}
+.check-fix b{color:var(--accent)}
+.empty{color:var(--muted);text-align:center;padding:28px 10px;font-size:14.5px}
+
+.reportBox{margin-top:18px;display:none}
+.reportBox.on{display:block}
+.reportBox h3{font-size:15px;margin:0 0 8px}
+pre#report{
+  white-space:pre-wrap;word-break:break-word;background:var(--mono-bg);color:var(--mono-ink);
+  border-radius:12px;padding:14px;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.7;
+  max-height:320px;overflow:auto;margin:0 0 12px;
+}
+.reportBtns{display:flex;gap:10px;flex-wrap:wrap}
+.reportBtns button{
+  border:1.5px solid var(--ink);background:transparent;border-radius:10px;padding:10px 18px;font-weight:700;
+}
+.reportBtns button:hover{background:var(--panel2)}
+#copyMsg{font-size:13px;color:var(--green);align-self:center;font-weight:700}
+
+/* method + evidence */
+section.block{margin-top:44px}
+section.block>h2{font-family:"Noto Serif SC",serif;font-size:clamp(22px,3.6vw,30px);margin:0 0 6px}
+section.block>p{color:var(--muted);margin:0 0 18px;max-width:46em}
+.method{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+@media (max-width:860px){.method{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.method{grid-template-columns:1fr}}
+.method div{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px}
+.method .no{font-family:"JetBrains Mono",monospace;color:var(--accent);font-weight:700;font-size:13px}
+.method h3{margin:4px 0 6px;font-size:16px}
+.method p{margin:0;color:var(--muted);font-size:13.5px}
+
+.evidence{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media (max-width:860px){.evidence{grid-template-columns:1fr}}
+.evidence a{
+  display:block;text-decoration:none;color:inherit;background:var(--panel);
+  border:1.5px solid var(--line);border-radius:14px;padding:18px;transition:border-color .15s,transform .15s;
+}
+.evidence a:hover{border-color:var(--accent);transform:translateY(-2px)}
+.evidence .tag{font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--accent);font-weight:700;letter-spacing:.05em}
+.evidence h3{margin:6px 0 6px;font-size:17px}
+.evidence p{margin:0;color:var(--muted);font-size:13.5px}
+.evidence .go{margin-top:12px;font-weight:700;color:var(--accent);font-size:14px}
+
+footer{
+  margin-top:48px;border-top:2px solid var(--ink);padding-top:20px;
+  display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;font-size:14px;
+}
+footer .who b{font-size:17px}
+footer .meta{color:var(--muted)}
+footer a{font-weight:700;text-decoration:none;padding:4px 0;display:inline-block}
+@media (prefers-reduced-motion: reduce){
+  *{transition:none!important;scroll-behavior:auto!important}
+  ul.checks li{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand"><b>VERIFIER</b> DEMO · 验收演示</div>
+    <nav>
+      <a href="#bench">现场验收</a>
+      <a href="#method">验收方法</a>
+      <a href="#evidence">真实产品</a>
+      <a href="#contact">联系</a>
+    </nav>
+  </div>
+
+  <header class="hero">
+    <h1>别看截图，<span class="hl">现场验一次。</span></h1>
+    <p class="lede">我是周顺鑫，应聘<strong>数据合成与评测工程实习生</strong>。这一页不是展示柜——它能真用：选一个样本，或粘贴你自己的交付物（文本 / JSON），定好验收标准，点运行。它会<strong>逐项查、失败标红定位到具体位置、自动生成复盘报告</strong>。这正是 Verifier 的工作方式，也是我做管线时每天在做的事。</p>
+    <div class="chips">
+      <span class="chip">逐项给证据</span>
+      <span class="chip red">失败标红 · 定位到行</span>
+      <span class="chip">不用旧数据补失败项</span>
+      <span class="chip green">复盘报告可复制 / 下载</span>
+    </div>
+  </header>
+
+  <main class="bench" id="bench">
+    <!-- 输入 -->
+    <section class="card" aria-label="输入交付物与验收标准">
+      <h2><span class="step">1</span>给交付物</h2>
+      <p class="sub">先点一个样本试试——「带病样本」里我故意埋了错，看它能不能全找出来。也可以清空后粘贴你自己的内容。</p>
+      <div class="samples" role="group" aria-label="样本选择">
+        <button type="button" data-sample="flawed" aria-pressed="true">带病样本<small>埋了多类错误</small></button>
+        <button type="button" data-sample="clean" aria-pressed="false">干净样本<small>应该全过</small></button>
+        <button type="button" data-sample="json" aria-pressed="false">JSON 数据批次<small>查字段 / 重复 / 空值</small></button>
+      </div>
+      <textarea id="input" spellcheck="false" aria-label="交付物内容，文本或 JSON"></textarea>
+      <p class="privacy">验收全部在你的浏览器本地运行，粘贴的内容不上传、不保存。</p>
+
+      <h2 style="margin-top:22px"><span class="step">2</span>定验收标准</h2>
+      <p class="sub">标准先定死，再验收——不许验完再改口径。逗号分隔，可自由改。</p>
+      <div class="criteria">
+        <div>
+          <label for="critMin">最低字数 / 最少条数</label>
+          <input id="critMin" type="number" min="0" value="300">
+        </div>
+        <div>
+          <label for="critKeys">必备关键词 / 字段 <span>（逗号分隔）</span></label>
+          <input id="critKeys" type="text" value="验收,证据,失败定位">
+        </div>
+        <div>
+          <label for="critBan">禁用词 <span>（出现即打回）</span></label>
+          <input id="critBan" type="text" value="保证涨粉,稳赚,包就业">
+        </div>
+        <div>
+          <label for="critSections">必备章节 <span>（仅文本）</span></label>
+          <input id="critSections" type="text" value="背景,方法,结果,复盘">
+        </div>
+      </div>
+
+      <div class="runrow">
+        <button type="button" id="runBtn">▶ 运行验收</button>
+        <button type="button" id="clearBtn">清空输入</button>
+      </div>
+      <div class="progress" id="progress" aria-hidden="true"><i id="progressBar"></i></div>
+    </section>
+
+    <!-- 结果 -->
+    <section class="card" aria-label="验收结果" aria-live="polite">
+      <h2><span class="step">3</span>验收结果</h2>
+      <p class="sub">每一项都附证据；失败项标红，并写明改法。改完重新运行，直到全绿。</p>
+      <div class="verdict">
+        <div class="scoreRing" id="scoreRing"><div class="inner"><div><b id="scoreNum">–</b><small>综合分 / 100</small></div></div></div>
+        <div>
+          <h3 id="verdictTitle">等待验收</h3>
+          <p id="verdictDesc">点左侧「运行验收」，结果会逐项出现在这里。</p>
+          <div class="counts" id="counts"></div>
+        </div>
+      </div>
+      <ul class="checks" id="checks"></ul>
+      <p class="empty" id="emptyHint">还没有结果。默认已载入「带病样本」，点运行看看它能挑出几个错。</p>
+
+      <div class="reportBox" id="reportBox">
+        <h3>复盘报告（自动生成）</h3>
+        <pre id="report"></pre>
+        <div class="reportBtns">
+          <button type="button" id="copyBtn">复制报告</button>
+          <button type="button" id="dlBtn">下载 .md</button>
+          <span id="copyMsg" role="status"></span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="block" id="method">
+    <h2>这页背后的验收方法</h2>
+    <p>演示页是缩小版。我在真实管线里用的就是同一套：标准先行、逐项留痕、失败不掩盖、复盘改流程。</p>
+    <div class="method">
+      <div><div class="no">01</div><h3>先定标准</h3><p>验收前把口径写死：查什么、阈值多少、什么算失败。验完不许改口径迁就结果。</p></div>
+      <div><div class="no">02</div><h3>逐项验证</h3><p>100 个账号就逐个验 100 次：97 个成功、3 个失败如实标红，不拿旧数据补齐好看。</p></div>
+      <div><div class="no">03</div><h3>失败定位</h3><p>失败要定位到具体环节、具体行，能单独重跑那一环，而不是整批推倒或含糊带过。</p></div>
+      <div><div class="no">04</div><h3>复盘留痕</h3><p>每个项目有审计报告和错题集：结论附证据，未核实的明说，误报当场纠正并改流程。</p></div>
+    </div>
+  </section>
+
+  <section class="block" id="evidence">
+    <h2>真实在跑的产品</h2>
+    <p>下面三个是我已经做成、正在运行的东西，点开就能看——和这页演示的是同一套做法。</p>
+    <div class="evidence">
+      <a href="https://muse.ai/s/xxuan-ti-lei-da-mxv7lxhlmq59xg/iZfNojG-McV9U5ZxOETN298zxIfPeiWhXvgpU1chQ9I" target="_blank" rel="noopener">
+        <div class="tag">数据管线 · 100 账号</div>
+        <h3>X 选题雷达</h3>
+        <p>100 个账号逐个验证，97 成功、3 失败标红；接口报 503/500 时低并发重试加备用通道，整轮可复现，定时简报与每小时巡检在运行。</p>
+        <div class="go">打开产品 →</div>
+      </a>
+      <a href="https://muse.ai/s/githublei-da-xqxg7lxhloxfxwxg2/B2CrPmEeS666RxVV7VRNj61RDJrRnpp8nb_kfFbnd78" target="_blank" rel="noopener">
+        <div class="tag">数据管线 · 开源项目扫描</div>
+        <h3>GitHub 雷达</h3>
+        <p>定时扫描 GitHub 候选项目并整理成简报；公开 API 限流等失败如实标注，候选项目逐个核实后再决定用不用，不凭热度跟风。</p>
+        <div class="go">打开产品 →</div>
+      </a>
+      <a href="https://muse.ai/s/shi-pin-gong-ju-ban-gong-shi-xio7lxhlkadxdk/l54A-AvuFttN8p-R1Yka2hTlpU8QTRv1jtL5v-ccdC4" target="_blank" rel="noopener">
+        <div class="tag">长程任务 · 自动验收</div>
+        <h3>视频工具办公室</h3>
+        <p>一条命令出片：文案→配音对齐→动画渲染→字幕→封面→发布包，内置 12 项自动校验，失败定位到环节单独重跑；候选工具逐个审计、装好的逐个冒烟测试。</p>
+        <div class="go">打开产品 →</div>
+      </a>
+    </div>
+  </section>
+
+  <footer id="contact">
+    <div class="who"><b>周顺鑫</b> · 19 岁 · 浙江义乌<br>
+      <span class="meta">做法说明：以上主要用 AI Agent 编排完成，我负责拆任务、定验收标准、查故障和复盘。最感兴趣的方向：Verifier / 自动验收、多 Agent 编排。</span>
+    </div>
+    <div>
+      微信 <b>ay339808</b>　邮箱 <a href="mailto:kkhg1679@gmail.com">kkhg1679@gmail.com</a><br>
+      <span class="meta">可立即开始远程协作 · 每周 40 小时 · 至少 3 个月 · 可签 NDA · 后期可去杭州线下</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var input=$("input"), critMin=$("critMin"), critKeys=$("critKeys"),
+      critBan=$("critBan"), critSections=$("critSections"),
+      runBtn=$("runBtn"), checksEl=$("checks"), emptyHint=$("emptyHint"),
+      progress=$("progress"), progressBar=$("progressBar"),
+      reportBox=$("reportBox"), reportEl=$("report"), copyMsg=$("copyMsg");
+  var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var lastReport = "", runToken = 0;
+
+  var SAMPLES = {
+    flawed: {
+      min:300, keys:"验收,证据,失败定位", ban:"保证涨粉,稳赚,包就业", sections:"背景,方法,结果,复盘",
+      text:[
+        "背景",
+        "本批次共采集 100 个账号的数据，目标是验证采集管线是否稳定。负责人：【待填】，交付日期 TODO。",
+        "",
+        "方法",
+        "逐个账号请求接口，失败的直接跳过，用上一轮的旧数据补上，保证表格看起来完整。",
+        "逐个账号请求接口，失败的直接跳过，用上一轮的旧数据补上，保证表格看起来完整。",
+        "",
+        "结果",
+        "表格已填满 100 行，看起来没有缺口。顺带一提，这套方法保证涨粉，效果稳赚不赔。",
+        "详细数据见附件，链接稍后补。"
+      ].join("\n")
+    },
+    clean: {
+      min:300, keys:"验收,证据,失败定位", ban:"保证涨粉,稳赚,包就业", sections:"背景,方法,结果,复盘",
+      text:[
+        "背景",
+        "本批次共采集 100 个账号的数据，目标是验证采集管线在接口限流时是否稳定、结果是否可复现。验收标准在运行前定死：逐个账号验证，成功与失败分开计数，失败项不许用旧数据补齐。",
+        "",
+        "方法",
+        "逐个账号请求接口并记录状态码；接口返回 503/500 时降并发重试，仍失败的切换备用通道；两条通道都失败的账号标红，并写明失败原因。每项结论都附证据：状态码、时间戳和原始响应摘要。",
+        "",
+        "结果",
+        "100 个账号中 97 个成功、3 个失败，失败定位到具体账号和具体接口：2 个为持续 503，1 个为账号已注销。原始记录见 https://example.com/batch-2026-12-24 ，整轮可按同一参数复现。",
+        "",
+        "复盘",
+        "结论：管线有条件通过。3 个失败项已标红留痕，下一步给 503 类失败加指数退避，注销账号从名单移除；改完后只重跑失败的 3 个，不整批重来。未核实项明说：备用通道的限流上限还没测到边界，下一轮补测。"
+      ].join("\n")
+    },
+    json: {
+      min:5, keys:"id,account,status,score", ban:"", sections:"",
+      text:JSON.stringify([
+        {id:1, account:"alpha",   status:"success", score:92},
+        {id:2, account:"bravo",   status:"success", score:87},
+        {id:3, account:"charlie", status:"failed"},
+        {id:4, account:"delta",   status:"success", score:130},
+        {id:4, account:"echo",    status:"success", score:76},
+        {id:6, account:"",        status:"success", score:81},
+        {id:7, account:"golf",    status:"failed",  score:0, reason:"接口持续返回 503"},
+        {id:8, account:"hotel",   status:"success", score:95}
+      ], null, 2)
+    }
+  };
+
+  function splitList(s){
+    return s.split(/[,，、\n]/).map(function(x){return x.trim();}).filter(Boolean);
+  }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g,function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function lineOf(text, idx){ return text.slice(0,idx).split("\n").length; }
+
+  /* ---------- 文本验收 ---------- */
+  function checkText(text, crit){
+    var out=[], len=text.replace(/\s/g,"").length;
+    out.push({
+      name:"内容量达标",
+      status: len>=crit.min ? "pass":"fail",
+      evidence:"正文 "+len+" 字（不含空白），标准 ≥ "+crit.min+" 字",
+      fix: len>=crit.min ? "" : "补齐内容到 "+crit.min+" 字以上，删掉凑数段落，用真实信息填。"
+    });
+    var ph = text.match(/【待填】|TODO|待补充|Lorem|XX+小时|【[^】]*】/g);
+    out.push({
+      name:"无占位符残留",
+      status: ph ? "fail":"pass",
+      evidence: ph ? "发现 "+ph.length+" 处："+ph.slice(0,4).join("、")+"（第 "+lineOf(text,text.indexOf(ph[0]))+" 行起）" : "未发现【待填】/TODO 等占位符",
+      fix: ph ? "逐个填实或删掉——占位符发出去，等于告诉对方这活没做完。" : ""
+    });
+    var missK = crit.keys.filter(function(k){ return text.indexOf(k)===-1; });
+    out.push({
+      name:"必备关键词齐全",
+      status: missK.length? "fail":"pass",
+      evidence: missK.length? "缺失："+missK.join("、")+"（共查 "+crit.keys.length+" 个）" : crit.keys.length+" 个关键词全部出现："+crit.keys.join("、"),
+      fix: missK.length? "把缺失概念真正写进正文，而不是堆词——每个词都要有对应的事实。" : ""
+    });
+    var hitBan = crit.ban.filter(function(b){ return b && text.indexOf(b)!==-1; });
+    out.push({
+      name:"无禁用词",
+      status: hitBan.length? "fail":"pass",
+      evidence: hitBan.length? "命中禁用词："+hitBan.join("、")+"（第 "+lineOf(text,text.indexOf(hitBan[0]))+" 行）" : "禁用词零命中（共查 "+crit.ban.length+" 个）",
+      fix: hitBan.length? "删掉夸大承诺，换成可验证的说法：数字、范围、条件。" : ""
+    });
+    if(crit.sections.length){
+      var missS = crit.sections.filter(function(s){ return text.indexOf(s)===-1; });
+      out.push({
+        name:"必备章节齐全",
+        status: missS.length? "fail":"pass",
+        evidence: missS.length? "缺章节："+missS.join("、") : crit.sections.length+" 个章节齐全："+crit.sections.join(" → "),
+        fix: missS.length? "补上缺失章节。没有复盘的交付，等于失败没人认领。" : ""
+      });
+    }
+    var links = text.match(/https?:\/\/[^\s，。)）]+/g) || [];
+    out.push({
+      name:"含可核查链接",
+      status: links.length? "pass":"warn",
+      evidence: links.length? "发现 "+links.length+" 个链接："+links[0] : "正文里没有任何链接，结论无处核查",
+      fix: links.length? "" : "附上原始记录/产品链接，让对方点开就能验，而不是只能信你。"
+    });
+    var paras = text.split(/\n\s*\n/).map(function(p){return p.trim();}).filter(function(p){return p.length>=20;});
+    var units = paras.concat(text.split(/[。\n]/).map(function(s){return s.trim();}).filter(function(s){return s.length>=20;}));
+    var seen={}, dup=null;
+    units.forEach(function(p){ if(seen[p] && !dup) dup=p; seen[p]=1; });
+    out.push({
+      name:"无重复段落",
+      status: dup? "fail":"pass",
+      evidence: dup? "整句/整段重复出现：「"+dup.slice(0,36)+"…」" : "共 "+paras.length+" 段，无整句或整段重复",
+      fix: dup? "删掉重复内容；如果是复制粘贴漏改，顺带通读一遍全文。" : ""
+    });
+    var nums = text.match(/\d+(\.\d+)?%?/g) || [];
+    out.push({
+      name:"含数字证据",
+      status: nums.length>=3? "pass":"warn",
+      evidence: "正文含 "+nums.length+" 处数字"+(nums.length? "（如 "+nums.slice(0,5).join("、")+"）":""),
+      fix: nums.length>=3? "" : "把「很多」「效果好」换成数字：多少个、成功几个、失败几个。"
+    });
+    var hasVerdict = /结论|通过|打回|下一步|建议/.test(text);
+    out.push({
+      name:"结论与下一步明确",
+      status: hasVerdict? "pass":"warn",
+      evidence: hasVerdict? "文中给出结论/下一步" : "通篇没有结论，也没有下一步",
+      fix: hasVerdict? "" : "结尾写清：通过还是打回、谁在什么时候做什么。"
+    });
+    return out;
+  }
+
+  /* ---------- JSON 验收 ---------- */
+  function checkJSON(text, crit){
+    var out=[], data;
+    try{ data = JSON.parse(text); }
+    catch(e){
+      return [{name:"JSON 可解析", status:"fail",
+        evidence:"解析失败："+e.message,
+        fix:"先修语法错误（逗号/引号/括号），解析不了的数据后面全是白验。"}];
+    }
+    out.push({name:"JSON 可解析", status:"pass", evidence:"语法合法，顶层类型："+(Array.isArray(data)?"数组":"对象"), fix:""});
+    var rows = Array.isArray(data)? data : [data];
+    out.push({
+      name:"记录条数达标",
+      status: rows.length>=crit.min? "pass":"fail",
+      evidence:"共 "+rows.length+" 条，标准 ≥ "+crit.min+" 条",
+      fix: rows.length>=crit.min? "" : "条数不够，先确认是采集漏了还是筛选过严，别拿旧批次凑数。"
+    });
+    var fields = crit.keys;
+    var missing=[];
+    rows.forEach(function(r,i){
+      fields.forEach(function(f){ if(!(f in r)) missing.push("第"+(i+1)+"行缺 "+f); });
+    });
+    out.push({
+      name:"必备字段齐全",
+      status: missing.length? "fail":"pass",
+      evidence: missing.length? missing.slice(0,5).join("；")+(missing.length>5?" 等共 "+missing.length+" 处":"") : rows.length+" 行 × "+fields.length+" 个字段全部齐全",
+      fix: missing.length? "定位到行补字段或标明失败原因；字段缺失的行不能混进成功统计。" : ""
+    });
+    if(rows.some(function(r){return "id" in r;})){
+      var seen={}, dups=[];
+      rows.forEach(function(r,i){ if(seen[r.id]!==undefined) dups.push("id="+r.id+"（第"+(seen[r.id]+1)+"行与第"+(i+1)+"行）"); else seen[r.id]=i; });
+      out.push({
+        name:"id 唯一",
+        status: dups.length? "fail":"pass",
+        evidence: dups.length? "重复："+dups.join("；") : rows.length+" 个 id 无重复",
+        fix: dups.length? "重复 id 会让复跑和对账全乱，先去重并查清是采集重复还是 id 生成撞了。" : ""
+      });
+    }
+    var empties=[];
+    rows.forEach(function(r,i){
+      Object.keys(r).forEach(function(k){ if(r[k]===""||r[k]===null||r[k]===undefined) empties.push("第"+(i+1)+"行 "+k+" 为空"); });
+    });
+    out.push({
+      name:"无空值",
+      status: empties.length? "fail":"pass",
+      evidence: empties.length? empties.slice(0,5).join("；") : "所有字段均有值",
+      fix: empties.length? "空值要么补采，要么标失败原因——空着混过去，下游全是雷。" : ""
+    });
+    var badScore=[];
+    rows.forEach(function(r,i){
+      if(typeof r.score==="number" && (r.score<0||r.score>100)) badScore.push("第"+(i+1)+"行 score="+r.score);
+    });
+    if(rows.some(function(r){return typeof r.score==="number";})){
+      out.push({
+        name:"数值范围合法（score 0–100）",
+        status: badScore.length? "fail":"pass",
+        evidence: badScore.length? "越界："+badScore.join("；") : "全部 score 在 0–100 内",
+        fix: badScore.length? "越界值多半是口径错了（百分制/千分制混了），回源头查，别直接截断。" : ""
+      });
+    }
+    var noReason=[];
+    rows.forEach(function(r,i){
+      if(r.status==="failed" && !r.reason && !r.error) noReason.push("第"+(i+1)+"行");
+    });
+    if(rows.some(function(r){return "status" in r;})){
+      var okN=rows.filter(function(r){return r.status==="success";}).length;
+      var failN=rows.filter(function(r){return r.status==="failed";}).length;
+      out.push({
+        name:"失败记录写明原因",
+        status: noReason.length? "fail":"pass",
+        evidence:"成功 "+okN+" 条 / 失败 "+failN+" 条"+(noReason.length? "，其中 "+noReason.join("、")+" 没写失败原因":"，失败原因齐全"),
+        fix: noReason.length? "失败不写原因等于没失败——补上原因，才能决定重试、换通道还是放弃。" : ""
+      });
+    }
+    return out;
+  }
+
+  /* ---------- 渲染 ---------- */
+  function render(results, token){
+    var pass=results.filter(function(r){return r.status==="pass";}).length;
+    var fail=results.filter(function(r){return r.status==="fail";}).length;
+    var warn=results.filter(function(r){return r.status==="warn";}).length;
+    var score=Math.round((pass+warn*0.5)/results.length*100);
+    var verdict, desc, ringc;
+    if(fail===0 && score>=85){ verdict="✓ 通过"; ringc="var(--green)";
+      desc="全部关键项达标，可以交付。报告已生成，留痕备查。"; }
+    else if(score>=55){ verdict="△ 有条件通过"; ringc="var(--amber)";
+      desc="有 "+fail+" 项失败、"+warn+" 项警告。按下面标红项逐个修，修完只复验失败项。"; }
+    else { verdict="✕ 打回重做"; ringc="var(--red)";
+      desc=fail+" 项失败——这个状态不能交付。先修标红项，再重新整轮验收。"; }
+
+    $("scoreNum").textContent=score;
+    var ring=$("scoreRing");
+    ring.style.setProperty("--p",score);
+    ring.style.setProperty("--ringc",ringc);
+    $("verdictTitle").textContent=verdict;
+    $("verdictDesc").textContent=desc;
+    $("counts").innerHTML='<span class="p">通过 '+pass+'</span><span class="f">失败 '+fail+'</span><span class="w">警告 '+warn+'</span>';
+    emptyHint.style.display="none";
+
+    checksEl.innerHTML=results.map(function(r){
+      var badge=r.status==="pass"?"PASS":r.status==="fail"?"FAIL":"WARN";
+      return '<li class="'+r.status+'"><div class="check-head"><span class="badge '+r.status+'">'+badge+'</span>'+esc(r.name)+'</div>'
+        +'<div class="check-ev">'+esc(r.evidence)+'</div>'
+        +(r.fix? '<div class="check-fix"><b>改法：</b>'+esc(r.fix)+'</div>':'')
+        +'</li>';
+    }).join("");
+
+    var items=checksEl.children;
+    if(reduced){ for(var i=0;i<items.length;i++) items[i].classList.add("show"); }
+    else{
+      progress.classList.add("on");
+      Array.prototype.forEach.call(items,function(li,i){
+        setTimeout(function(){
+          if(token!==runToken) return;
+          li.classList.add("show");
+          progressBar.style.width=((i+1)/items.length*100)+"%";
+          if(i===items.length-1) setTimeout(function(){
+            if(token!==runToken) return;
+            progress.classList.remove("on");progressBar.style.width="0";
+          },350);
+        }, i*170);
+      });
+    }
+
+    var now=new Date();
+    var stamp=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0")+"-"+String(now.getDate()).padStart(2,"0")
+      +" "+String(now.getHours()).padStart(2,"0")+":"+String(now.getMinutes()).padStart(2,"0");
+    var lines=[
+      "# 验收复盘报告","",
+      "- 时间："+stamp,
+      "- 结论："+verdict.replace(/^[✓△✕]\s*/,"")+"（综合分 "+score+"/100）",
+      "- 统计：通过 "+pass+" / 失败 "+fail+" / 警告 "+warn,"",
+      "## 逐项结果",""
+    ];
+    results.forEach(function(r){
+      lines.push("- ["+(r.status==="pass"?"x":r.status==="fail"?" ":"!")+"] "+r.name+" — "+r.evidence);
+      if(r.fix) lines.push("  - 改法："+r.fix);
+    });
+    lines.push("","## 下一步","");
+    if(fail===0) lines.push("交付，并把本报告与原始记录一起归档。");
+    else lines.push("逐个修复上面 "+fail+" 项失败，修完只复验失败项；复验全绿前不交付，失败项不用旧数据补齐。");
+    lines.push("","— 由验收演示页生成（周顺鑫 · Verifier Demo）");
+    lastReport=lines.join("\n");
+    reportEl.textContent=lastReport;
+    reportBox.classList.add("on");
+    copyMsg.textContent="";
+  }
+
+  function run(){
+    var token=++runToken;
+    var text=input.value;
+    if(!text.trim()){
+      $("verdictTitle").textContent="没有可验的内容";
+      $("verdictDesc").textContent="先粘贴交付物，或点一个样本载入。空交付物本身就是第一项失败。";
+      checksEl.innerHTML=""; emptyHint.style.display="block";
+      emptyHint.textContent="输入为空——验收的第一条规矩：没东西，就别谈通过。";
+      reportBox.classList.remove("on");
+      $("scoreNum").textContent="0";
+      $("scoreRing").style.setProperty("--p",0);
+      $("counts").innerHTML='<span class="f">失败 1</span>';
+      runBtn.disabled=false; runBtn.textContent="▶ 运行验收";
+      progress.classList.remove("on");
+      return;
+    }
+    var crit={
+      min: Math.max(0, parseInt(critMin.value,10)||0),
+      keys: splitList(critKeys.value),
+      ban: splitList(critBan.value),
+      sections: splitList(critSections.value)
+    };
+    var trimmed=text.trim();
+    var isJSON = trimmed.charAt(0)==="[" || trimmed.charAt(0)==="{";
+    var results = isJSON? checkJSON(text,crit) : checkText(text,crit);
+    runBtn.disabled=true; runBtn.textContent="验收中…";
+    render(results, token);
+    var wait = reduced? 60 : results.length*170+120;
+    setTimeout(function(){
+      if(token!==runToken) return;
+      runBtn.disabled=false; runBtn.textContent="▶ 运行验收";
+    }, wait);
+  }
+
+  function loadSample(name){
+    var s=SAMPLES[name]; if(!s) return;
+    input.value=s.text;
+    critMin.value=s.min; critKeys.value=s.keys; critBan.value=s.ban; critSections.value=s.sections;
+    document.querySelectorAll("[data-sample]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-sample")===name? "true":"false");
+    });
+  }
+
+  document.querySelectorAll("[data-sample]").forEach(function(b){
+    b.addEventListener("click",function(){ loadSample(b.getAttribute("data-sample")); run(); });
+  });
+  runBtn.addEventListener("click",run);
+  $("clearBtn").addEventListener("click",function(){
+    input.value=""; input.focus();
+    document.querySelectorAll("[data-sample]").forEach(function(b){b.setAttribute("aria-pressed","false");});
+  });
+  input.addEventListener("input",function(){
+    document.querySelectorAll("[data-sample]").forEach(function(b){b.setAttribute("aria-pressed","false");});
+  });
+
+  $("copyBtn").addEventListener("click",function(){
+    function done(){ copyMsg.textContent="已复制，去粘贴吧。"; }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(lastReport).then(done,function(){ fallback(); });
+    } else fallback();
+    function fallback(){
+      var ta=document.createElement("textarea");
+      ta.value=lastReport; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); done(); }
+      catch(e){ copyMsg.textContent="复制失败，请长按报告手动复制。"; }
+      document.body.removeChild(ta);
+    }
+  });
+  $("dlBtn").addEventListener("click",function(){
+    var blob=new Blob([lastReport],{type:"text/markdown;charset=utf-8"});
+    var a=document.createElement("a");
+    a.href=URL.createObjectURL(blob);
+    a.download="验收复盘报告.md";
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },400);
+  });
+
+  loadSample("flawed");
+  run();
+})();
+</script>
+</body>
+</html>
